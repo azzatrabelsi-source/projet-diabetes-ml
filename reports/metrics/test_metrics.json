@@ -1,7 +1,15 @@
 {
-  "accuracy": 0.7337662337662337,
-  "precision": 0.6511627906976745,
-  "recall": 0.5185185185185185,
-  "f1": 0.5773195876288659,
-  "roc_auc": 0.8118518518518518
+  "selected_model": "Logistic Regression",
+  "best_cv_roc_auc": 0.8449944629014396,
+  "best_params": {
+    "model__C": 0.1,
+    "model__class_weight": "balanced"
+  },
+  "test_metrics": {
+    "accuracy": 0.7077922077922078,
+    "precision": 0.5714285714285714,
+    "recall": 0.6666666666666666,
+    "f1": 0.6153846153846154,
+    "roc_auc": 0.8103703703703704
+  }
 }

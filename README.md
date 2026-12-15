@@ -1,78 +1,205 @@
-# Projet ML — Prédiction du diabète (Pima Indians Diabetes)
+# Diabetes Prediction using Machine Learning
 
-Classification binaire : prédire si une patiente est diabétique (`Outcome` = 1) à partir de
-8 mesures médicales (768 patientes).
+An end-to-end Machine Learning project for diabetes risk prediction using the Pima Indians Diabetes dataset.
 
-## Structure du projet
+## Project Overview
 
-```
+This project explores and compares several Machine Learning algorithms to predict diabetes. It covers the complete ML workflow, from data exploration and preprocessing to model optimization, evaluation, and deployment through a Streamlit web application.
+
+**Disclaimer:** This project is developed for educational and academic purposes only. It is not a clinically validated diagnostic tool and must not be used to make medical decisions.
+
+## Dataset
+
+The project uses the Pima Indians Diabetes dataset:
+
+- 768 observations
+- 8 input features
+- 1 target variable: `Outcome`
+
+### Features
+
+- Pregnancies
+- Glucose
+- BloodPressure
+- SkinThickness
+- Insulin
+- BMI
+- DiabetesPedigreeFunction
+- Age
+
+Target variable:
+
+- `0`: No diabetes
+- `1`: Diabetes
+
+Zero values in Glucose, BloodPressure, SkinThickness, Insulin, and BMI are treated as missing values during preprocessing.
+
+## Machine Learning Workflow
+
+1. Data loading and exploration
+2. Exploratory Data Analysis (EDA)
+3. Data cleaning and preprocessing
+4. Stratified train/test split
+5. Machine Learning model training
+6. Hyperparameter optimization using GridSearchCV
+7. Model comparison using stratified 5-fold cross-validation
+8. Final evaluation on the test set
+9. Model serialization
+10. Interactive prediction using Streamlit
+
+The preprocessing pipeline includes median imputation and feature standardization. It is integrated with the estimator to avoid data leakage during cross-validation.
+
+## Models Evaluated
+
+Four algorithms were compared:
+
+- Logistic Regression
+- Random Forest
+- Support Vector Machine (SVM with RBF kernel)
+- K-Nearest Neighbors (KNN)
+
+**Selected model: Logistic Regression**
+
+The model was selected based on its highest cross-validation ROC-AUC score.
+
+## Model Performance
+
+### Cross-validation results
+
+| Model | ROC-AUC |
+|---|---:|
+| Logistic Regression | 0.845 |
+| Random Forest | 0.839 |
+| SVM (RBF) | 0.838 |
+| KNN | 0.817 |
+
+### Final test results
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 0.708 |
+| Precision | 0.571 |
+| Recall | 0.667 |
+| F1-score | 0.615 |
+| ROC-AUC | 0.810 |
+
+These results indicate that the model has predictive potential, but its performance is not sufficient for clinical use.
+
+## Visual Results
+
+The project includes visualizations for:
+
+- Target distribution
+- Feature distributions and boxplots
+- Feature relationships and correlation matrix
+- Cross-validation model comparison
+- Confusion matrix
+- ROC curve
+- Precision-recall curve
+- Feature importance
+
+The figures are available in `reports/figures/`.
+
+## Project Structure
+
+```text
 projet_diabetes_ml/
-├── README.md
-├── requirements.txt
-├── .gitignore
+├── app/
+│   └── streamlit_app.py
 ├── data/
-│   ├── raw/diabetes.csv            # données brutes (jamais modifiées)
-│   └── processed/                  # train.csv / test.csv (créés par le notebook 02)
+│   ├── raw/
+│   └── processed/
+├── models/
+│   └── best_model.joblib
 ├── notebooks/
-│   ├── 01_exploration_donnees.ipynb          # EDA
-│   ├── 02_nettoyage_preprocessing.ipynb      # nettoyage + split + pipeline
-│   ├── 03_entrainement_cross_validation.ipynb# CV, comparaison, GridSearch, sauvegarde
-│   ├── 04_evaluation_modele.ipynb            # métriques, matrice de confusion, ROC, erreurs
-│   └── 05_prediction_nouveau_patient.ipynb   # utilisation du modèle
+│   ├── 01_exploration_donnees.ipynb
+│   ├── 02_nettoyage_preprocessing.ipynb
+│   ├── 03_entrainement_cross_validation.ipynb
+│   ├── 04_evaluation_modele.ipynb
+│   └── 05_prediction_nouveau_patient.ipynb
+├── reports/
+│   ├── figures/
+│   └── metrics/
 ├── src/
-│   ├── config.py                   # chemins et constantes
-│   ├── data.py                     # chargement, nettoyage, split
-│   ├── preprocessing.py            # pipeline imputation + scaling
-│   ├── models.py                   # modèles candidats + grille
-│   ├── evaluate.py                 # métriques et graphiques
-│   └── train.py                    # entraînement complet en une commande
-├── models/                         # best_model.joblib
-└── reports/
-    ├── figures/                    # graphiques PNG
-    └── metrics/                    # cv_results.csv, test_metrics.json
+├── tests/
+├── .gitignore
+├── README.md
+└── requirements.txt
 ```
 
 ## Installation
 
+Clone the repository:
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/azzatrabelsi-source/projet-diabetes-ml.git
+cd projet-diabetes-ml
 ```
 
-## Utilisation
+Install dependencies:
 
-**Option A — notebooks** (dans l'ordre) : `jupyter notebook`, puis ouvrir `notebooks/01...` à `05...`.
-Les notebooks 02, 03 et 04 dépendent des fichiers produits par le précédent.
+```bash
+python -m pip install -r requirements.txt
+```
 
-**Option B — une seule commande** depuis la racine du projet :
+## Run the Streamlit Application
+
+The trained model is included in the repository. You can launch the application without training it again:
+
+```bash
+python -m streamlit run app/streamlit_app.py
+```
+
+Open the local URL displayed in your terminal, usually:
+
+`http://localhost:8501`
+
+## Train the Models
+
+To run the training and hyperparameter optimization workflow:
 
 ```bash
 python -m src.train
 ```
 
-## Méthodologie
+This command trains and compares the models, evaluates the selected model, and saves the resulting model and evaluation outputs.
 
-1. **Nettoyage** : les 0 impossibles (Glucose, BloodPressure, SkinThickness, Insulin, BMI) deviennent des `NaN`.
-2. **Split** stratifié 80 / 20 (`random_state=42`), fait *avant* tout prétraitement.
-3. **Pipeline** : imputation par la médiane -> standardisation -> modèle (appris sur le train uniquement).
-4. **Validation croisée** stratifiée à 5 plis sur 4 modèles (Régression logistique, KNN, SVM, Random Forest).
-5. **GridSearchCV** sur le Random Forest (critère : ROC-AUC).
-6. **Évaluation** sur le test : accuracy, precision, recall, F1, ROC-AUC, matrice de confusion.
+## Run Automated Tests
 
-## Résultats (jeu de test, Random Forest)
+```bash
+python -m pytest -v
+```
 
-| Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|
-| 0.734 | 0.651 | 0.519 | 0.577 | 0.812 |
+The test suite covers data loading, data preprocessing, model configuration, and prediction pipelines.
 
-Limite principale : un recall d'environ 52 %, donc beaucoup de diabétiques non détectés
-(26 faux négatifs sur 54). Le notebook 04 étudie l'effet d'un seuil de décision plus bas.
-Le jeu de test est petit (154 lignes) : les écarts entre modèles sont à interpréter avec prudence.
+## Limitations and Future Improvements
 
-## Pistes d'amélioration
+- The dataset is relatively small.
+- The dataset represents a specific population and may not generalize to other populations.
+- The model can produce false positive and false negative predictions.
+- The model has not been clinically validated.
+- Further evaluation on independent and more diverse datasets is necessary.
 
-- Gérer le déséquilibre (`class_weight="balanced"`, SMOTE)
-- Tester XGBoost / LightGBM
-- Optimiser le seuil de décision ou le critère sur le recall
-- Imputation plus fine (KNNImputer, IterativeImputer)
+Potential future improvements include testing additional algorithms, improving model calibration, conducting external validation, and enhancing model interpretability.
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Scikit-learn
+- Matplotlib
+- Seaborn
+- Joblib
+- Jupyter Notebook
+- Streamlit
+- Pytest
+
+## Author
+
+**Azza Trabelsi**
+
+Master's Professional in Data Science
+Faculty of Sciences of Monastir
+
+GitHub: [azzatrabelsi-source](https://github.com/azzatrabelsi-source)
